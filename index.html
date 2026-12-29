@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barhoma GoldenHEN • Offline Demo</title>
+<style>
+:root{color-scheme:dark;--gold:#e5b94b;--gold2:#ffdf80;--bg:#080808;--panel:#141414;--muted:#a9a9a9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#40300b 0,#151108 28%,#080808 68%);color:#f5f1e6;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+main{width:min(560px,100%);border:1px solid #765b1d;border-radius:22px;background:linear-gradient(160deg,#191919,#0d0d0d 65%);padding:26px;box-shadow:0 20px 70px #000b,0 0 35px #c18b2020}
+.brand{text-align:center;color:var(--gold2);font-size:clamp(27px,7vw,39px);font-weight:900;letter-spacing:1px;text-shadow:0 0 20px #e5b94b55}.sub{text-align:center;color:var(--muted);font-size:13px;margin:7px 0 23px}
+.pill{display:inline-block;border:1px solid #80621d;border-radius:99px;color:var(--gold2);padding:5px 11px;font-size:11px;margin-bottom:20px}
+label{display:block;font-weight:700;margin:14px 0 8px;color:#f2d88e}select{width:100%;background:#090909;color:#fff;border:1px solid #69511d;border-radius:12px;padding:14px;font-size:16px;outline:none}select:focus{border-color:var(--gold2)}
+.file{margin-top:12px;padding:12px 14px;border:1px solid #333;border-radius:12px;background:#0b0b0b;color:#c9c9c9;font-size:13px;display:flex;justify-content:space-between;gap:10px}.file strong{color:var(--gold2);direction:ltr}
+button{width:100%;margin-top:20px;border:0;border-radius:13px;padding:15px;background:linear-gradient(110deg,#9d7017,#f2cf68,#a7781b);color:#171107;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 7px 25px #d4a83a30}button:disabled{opacity:.55;cursor:default}
+.status{margin-top:19px;border:1px solid #333;border-radius:14px;padding:15px;background:#090909}.statushead{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#ddd}.state{color:var(--gold2);font-weight:700}.track{height:9px;background:#292929;border-radius:20px;overflow:hidden;margin:13px 0 9px}.bar{height:100%;width:0;background:linear-gradient(90deg,#9d7017,#ffe08a);transition:width .25s}.percent{font-size:12px;color:#aaa;direction:ltr;text-align:left}.log{min-height:62px;margin-top:12px;padding:10px;border-radius:9px;background:#050505;color:#bdbdbd;font:12px/1.7 ui-monospace,monospace;direction:ltr;text-align:left;white-space:pre-wrap}
+.notice{margin:18px 0 0;color:#a9a9a9;font-size:11px;line-height:1.8;text-align:center}.notice b{color:#e9c86d}.foot{text-align:center;margin-top:16px;color:#66552d;font-size:11px}
+</style></head>
+<body><main>
+<div class="brand">BARHOMA GOLDENHEN</div><div class="sub">لوحة محاكاة مع دعم التخزين المحلي للكاش • PS4</div><div style="text-align:center"><span class="pill">OFFLINE CACHE + SIMULATION</span></div>
+<label for="fw">اختر إصدار النظام (Firmware)</label>
+<select id="fw"><option value="12.00">12.00</option><option value="12.02">12.02</option><option value="12.52">12.52</option><option value="13.00">13.00</option><option value="13.02">13.02</option><option value="13.52" selected>13.52</option><option value="14.00">14.00</option><option value="14.02">14.02</option></select>
+<div class="file"><span>ملف الإصدار المحدد</span><strong id="fwfile">1352.bin</strong></div>
+<div class="file"><span>ملف الحمولة التجريبي</span><strong>goldhen.bin</strong></div>
+<button id="activate">▶ حفظ الكاش وتشغيل المحاكاة</button>
+<section class="status"><div class="statushead"><span>حالة العملية</span><span class="state" id="state">جاهز</span></div><div class="track"><div class="bar" id="bar"></div></div><div class="percent" id="percent">0%</div><div class="log" id="log">Demo environment initialized.\nWaiting for user action...</div></section>
+<p class="notice"><b>تنبيه:</b> زر الصفحة يحفظ ملفات الصفحة وملفات BIN التجريبية في Cache Storage لتجربة فتحها دون إنترنت، ثم يعرض محاكاة بصرية فقط. لا يتم تفعيل GoldHEN أو تشغيل ثغرات أو تعديل جهاز PS4.</p><div class="foot">BARHOMA • GOLDHEN DEMO</div>
+</main><script>
+const files={'12.00':'1200.bin','12.02':'1202.bin','12.52':'1252.bin','13.00':'1300.bin','13.02':'1302.bin','13.52':'1352.bin','14.00':'1400.bin','14.02':'1402.bin'};
+const fw=document.getElementById('fw'),fwfile=document.getElementById('fwfile'),btn=document.getElementById('activate'),bar=document.getElementById('bar'),percent=document.getElementById('percent'),state=document.getElementById('state'),log=document.getElementById('log');
+fw.addEventListener('change',()=>{fwfile.textContent=files[fw.value];state.textContent='جاهز';bar.style.width='0%';percent.textContent='0%';log.textContent='Firmware selected: '+fw.value+'\nDemo files only.'});
+
+const cacheAssets = ['./', './index.html', './sw.js',
+  './1200.bin','./1202.bin','./1252.bin','./1300.bin','./1302.bin',
+  './1350.bin','./1352.bin','./1400.bin','./1402.bin','./goldhen.bin'];
+
+async function prepareOfflineCache(){
+  if (!('serviceWorker' in navigator) || !('caches' in window)) {
+    throw new Error('هذا المتصفح لا يدعم Service Worker / Cache Storage.');
+  }
+  const registration = await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  const cache = await caches.open('barhoma-goldenhen-demo-v1');
+  await cache.addAll(cacheAssets);
+  return registration;
+}
+
+btn.addEventListener('click', async ()=>{
+  if(btn.disabled)return;
+  btn.disabled=true;
+  bar.style.width='0%'; percent.textContent='0%';
+  state.textContent='جارٍ حفظ الكاش';
+  log.textContent='Preparing offline cache...';
+  try {
+    await prepareOfflineCache();
+    bar.style.width='25%'; percent.textContent='25%';
+    log.textContent += '\nOffline page and demo BIN files cached successfully.';
+    const steps=[
+      ['Checking selected firmware '+fw.value+'...',40],
+      ['Reading demo file '+files[fw.value]+' from the page bundle...',58],
+      ['Reading goldhen.bin placeholder...',76],
+      ['Running visual activation sequence...',91],
+      ['Simulation completed. Offline cache is ready.',100]
+    ];
+    let i=0;
+    function next(){
+      if(i>=steps.length){
+        state.textContent='اكتملت المحاكاة والكاش محفوظ';
+        btn.disabled=false;
+        return;
+      }
+      const [msg,p]=steps[i++];
+      bar.style.width=p+'%'; percent.textContent=p+'%';
+      log.textContent += '\n'+msg;
+      setTimeout(next,650);
+    }
+    next();
+  } catch(err) {
+    state.textContent='تعذر حفظ الكاش';
+    log.textContent += '\nCache error: '+err.message+
+      '\nتأكد أن الصفحة منشورة عبر HTTPS وأن كل الملفات في المجلد نفسه.';
+    btn.disabled=false;
+  }
+});
+</script></body></html>
